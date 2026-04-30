@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>待办事项 Todo List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #fafafa;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+            margin: 0;
+        }
+        .todo-app {
+            background: white;
+            width: 400px;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+        .input-section {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .input-section input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+        }
+        .input-section button {
+            padding: 10px 15px;
+            background-color: #ff5e57;
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        .input-section button:hover {
+            background-color: #ff3b30;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        li {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        li:last-child {
+            border-bottom: none;
+        }
+        li.completed span {
+            text-decoration: line-through;
+            color: #999;
+        }
+        .task-text {
+            flex: 1;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff3b30;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .delete-btn:hover {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="todo-app">
+    <h2>我的待办事项</h2>
+    <div class="input-section">
+        <input type="text" id="taskInput" placeholder="添加新任务...">
+        <button onclick="addTask()">添加</button>
+    </div>
+    <ul id="taskList">
+        <!-- 任务列表将动态添加到这里 -->
+    </ul>
+</div>
+
+<script>
+    // 明确输入：HTML节点获取
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+
+    // 交互行为：添加任务
+    function addTask() {
+        const text = taskInput.value.trim();
+        if (text === '') {
+            alert('任务不能为空！');
+            return;
+        }
+
+        // 创建 li 元素
+        const li = document.createElement('li');
+        
+        // 创建复选框标记完成/未完成
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.onchange = function() {
+            if (this.checked) {
+                li.classList.add('completed');
+            } else {
+                li.classList.remove('completed');
+            }
+        };
+
+        // 任务文本
+        const span = document.createElement('span');
+        span.className = 'task-text';
+        span.textContent = text;
+
+        // 删除按钮
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.textContent = '×';
+        deleteBtn.onclick = function() {
+            taskList.removeChild(li);
+        };
+
+        // 将元素拼装并输出到页面
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+
+        // 清空输入框
+        taskInput.value = '';
+    }
+
+    // 允许按回车键添加
+    taskInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            addTask();
+        }
+    });
+</script>
+
+</body>
+</html>
