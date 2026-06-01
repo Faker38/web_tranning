@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue Todo List</title>
+    <style>
+        :root {
+            --ink: #17212f;
+            --muted: #687386;
+            --line: #e4e8ef;
+            --surface: #ffffff;
+            --soft: #f5f7fb;
+            --accent: #42b883;
+            --dark: #213547;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [v-cloak] {
+            display: none;
+        }
+
+        body {
+            min-height: 100svh;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            color: var(--ink);
+            background:
+                linear-gradient(120deg, rgba(66, 184, 131, 0.12), rgba(33, 53, 71, 0.08)),
+                var(--soft);
+        }
+
+        .shell {
+            width: min(980px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 30px 0 48px;
+        }
+
+        .back {
+            display: inline-flex;
+            margin-bottom: 22px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 24px;
+        }
+
+        .intro {
+            padding-top: 10px;
+        }
+
+        .intro strong {
+            color: var(--accent);
+            font-size: 15px;
+        }
+
+        h1 {
+            margin: 12px 0 16px;
+            font-size: clamp(38px, 6vw, 70px);
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        .intro p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .app-panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            overflow: hidden;
+            box-shadow: 0 24px 70px rgba(30, 45, 70, 0.09);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 110px;
+            gap: 10px;
+            padding: 20px;
+            border-bottom: 1px solid var(--line);
+            background: #fff;
+        }
+
+        input {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: rgba(66, 184, 131, 0.62);
+            box-shadow: 0 0 0 3px rgba(66, 184, 131, 0.13);
+        }
+
+        button {
+            min-height: 42px;
+            border: 0;
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 160ms ease, background 160ms ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        .primary {
+            color: #fff;
+            background: var(--accent);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--line);
+            background: #f9fbfd;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter {
+            padding: 0 12px;
+            color: var(--muted);
+            background: #eef2f6;
+        }
+
+        .filter.active {
+            color: #fff;
+            background: var(--dark);
+        }
+
+        .count {
+            color: var(--muted);
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .todo-item {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr) 44px;
+            gap: 12px;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--line);
+            transition: background 160ms ease;
+        }
+
+        .todo-item:hover {
+            background: #fbfcfe;
+        }
+
+        .todo-item:last-child {
+            border-bottom: 0;
+        }
+
+        .todo-item input {
+            width: 20px;
+            min-height: 20px;
+            accent-color: var(--accent);
+        }
+
+        .todo-title {
+            overflow-wrap: anywhere;
+            font-weight: 800;
+        }
+
+        .todo-item.completed .todo-title {
+            color: var(--muted);
+            text-decoration: line-through;
+        }
+
+        .remove {
+            color: #c34949;
+            background: #fff0f0;
+        }
+
+        .empty {
+            padding: 42px 20px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .link-button {
+            min-height: auto;
+            padding: 0;
+            color: var(--dark);
+            background: transparent;
+        }
+
+        @media (max-width: 820px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .input-row,
+            .todo-item {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar,
+            .foot {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <a class="back" href="index.html">返回作业合集</a>
+        <div class="layout" id="app" v-cloak>
+            <section class="intro">
+                <strong>Vue 3 组件化练习</strong>
+                <h1>Vue Todo List</h1>
+                <p>用 Vue 的数据绑定、计算属性和事件方法实现 Todo，并增加全部、未完成、已完成三种过滤视图。</p>
+            </section>
+
+            <section class="app-panel">
+                <form class="input-row" @submit.prevent="addTodo">
+                    <input v-model.trim="newTodo" type="text" placeholder="输入任务并回车">
+                    <button class="primary" type="submit">添加</button>
+                </form>
+
+                <div class="toolbar">
+                    <div class="filters" aria-label="过滤任务">
+                        <button
+                            v-for="item in filterOptions"
+                            :key="item.value"
+                            class="filter"
+                            :class="{ active: filter === item.value }"
+                            type="button"
+                            @click="filter = item.value"
+                        >
+                            {{ item.label }}
+                        </button>
+                    </div>
+                    <span class="count">{{ remainingCount }} 个未完成</span>
+                </div>
+
+                <ul class="list" v-if="filteredTodos.length">
+                    <li
+                        v-for="todo in filteredTodos"
+                        :key="todo.id"
+                        class="todo-item"
+                        :class="{ completed: todo.completed }"
+                    >
+                        <input type="checkbox" v-model="todo.completed" @change="saveTodos" aria-label="切换完成状态">
+                        <span class="todo-title">{{ todo.title }}</span>
+                        <button class="remove" type="button" @click="removeTodo(todo.id)" title="删除任务">删</button>
+                    </li>
+                </ul>
+                <div class="empty" v-else>当前过滤条件下没有任务</div>
+
+                <div class="foot">
+                    <span>已完成 {{ completedCount }} 个，共 {{ todos.length }} 个任务</span>
+                    <button class="link-button" type="button" @click="clearCompleted">清除已完成</button>
+                </div>
+            </section>
+        </div>
+        <noscript>请开启 JavaScript 后查看 Vue Todo List。</noscript>
+    </main>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+        const STORAGE_KEY = "vue_todo_tasks";
+        const appRoot = document.getElementById("app");
+
+        if (!window.Vue) {
+            appRoot.removeAttribute("v-cloak");
+            appRoot.innerHTML = `
+                <section class="intro">
+                    <strong>Vue 3 组件化练习</strong>
+                    <h1>Vue Todo List</h1>
+                    <p>Vue CDN 没有加载成功，请联网后刷新页面查看完整交互。</p>
+                </section>
+                <section class="app-panel">
+                    <div class="empty">当前网络环境无法加载 Vue 3 CDN。</div>
+                </section>
+            `;
+        } else {
+            const { createApp } = Vue;
+
+            createApp({
+                data() {
+                    return {
+                        newTodo: "",
+                        filter: "all",
+                        filterOptions: [
+                            { value: "all", label: "全部" },
+                            { value: "active", label: "未完成" },
+                            { value: "completed", label: "已完成" }
+                        ],
+                        todos: JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+                            { id: 1, title: "理解 Vue 的 v-model", completed: true },
+                            { id: 2, title: "完成过滤已完成和未完成", completed: false }
+                        ]
+                    };
+                },
+                computed: {
+                    filteredTodos() {
+                        if (this.filter === "active") return this.todos.filter(todo => !todo.completed);
+                        if (this.filter === "completed") return this.todos.filter(todo => todo.completed);
+                        return this.todos;
+                    },
+                    remainingCount() {
+                        return this.todos.filter(todo => !todo.completed).length;
+                    },
+                    completedCount() {
+                        return this.todos.filter(todo => todo.completed).length;
+                    }
+                },
+                watch: {
+                    todos: {
+                        deep: true,
+                        handler() {
+                            this.saveTodos();
+                        }
+                    }
+                },
+                methods: {
+                    addTodo() {
+                        if (!this.newTodo) return;
+                        this.todos.unshift({
+                            id: Date.now(),
+                            title: this.newTodo,
+                            completed: false
+                        });
+                        this.newTodo = "";
+                    },
+                    removeTodo(id) {
+                        this.todos = this.todos.filter(todo => todo.id !== id);
+                    },
+                    clearCompleted() {
+                        this.todos = this.todos.filter(todo => !todo.completed);
+                    },
+                    saveTodos() {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(this.todos));
+                    }
+                }
+            }).mount("#app");
+        }
+    </script>
+</body>
+</html>

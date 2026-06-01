@@ -110,13 +110,23 @@
             color: #667eea;
             text-decoration: underline;
         }
+        .message {
+            min-height: 22px;
+            margin-top: 14px;
+            color: #667eea;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .message.error {
+            color: #dc2626;
+        }
     </style>
 </head>
 <body>
     <div class="overlay"></div>
     <div class="auth-container">
         <h2>欢迎回来</h2>
-        <form onsubmit="event.preventDefault(); alert('登录功能开发中！');">
+        <form id="loginForm">
             <div class="input-group">
                 <span class="icon">👤</span>
                 <input type="text" id="username" placeholder="用户名或邮箱" required>
@@ -127,7 +137,39 @@
             </div>
             <button type="submit" class="btn">登 录</button>
         </form>
+        <div class="message" id="loginMessage" aria-live="polite"></div>
         <a href="2_Register.html" class="link">还没有账号？立即注册 &rarr;</a>
     </div>
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginMessage = document.getElementById('loginMessage');
+
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('demo_users')) || [];
+        }
+
+        loginForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const account = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const users = getUsers();
+            const user = users.find(item =>
+                (item.username === account || item.email === account) && item.password === password
+            );
+
+            loginMessage.classList.toggle('error', !user);
+            if (!user) {
+                loginMessage.textContent = '账号或密码不正确，请先注册或重新输入。';
+                return;
+            }
+
+            localStorage.setItem('current_demo_user', JSON.stringify({
+                username: user.username,
+                email: user.email,
+                loginAt: new Date().toLocaleString()
+            }));
+            loginMessage.textContent = `登录成功，欢迎 ${user.username}！`;
+        });
+    </script>
 </body>
 </html>

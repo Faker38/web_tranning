@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>增强版 Todo List</title>
+    <style>
+        :root {
+            --ink: #17212f;
+            --muted: #6b7484;
+            --line: #e4e8ef;
+            --surface: #ffffff;
+            --soft: #f5f7fb;
+            --accent: #0f9f8f;
+            --danger: #d94b4b;
+            --warn: #d9912f;
+            --low: #5576d1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100svh;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            color: var(--ink);
+            background:
+                linear-gradient(135deg, rgba(15, 159, 143, 0.08), rgba(85, 118, 209, 0.08)),
+                var(--soft);
+        }
+
+        .shell {
+            width: min(1120px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 28px 0 44px;
+        }
+
+        .back {
+            display: inline-flex;
+            margin-bottom: 22px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 24px;
+            align-items: end;
+            padding: 30px 0 26px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(36px, 6vw, 68px);
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        .hero p {
+            max-width: 600px;
+            margin: 18px 0 0;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat {
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 28px;
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 24px;
+            margin-top: 28px;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+        }
+
+        .form-panel {
+            padding: 22px;
+            align-self: start;
+            position: sticky;
+            top: 18px;
+        }
+
+        .form-panel h2,
+        .list-panel h2 {
+            margin: 0 0 18px;
+            font-size: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--ink);
+            background: #fff;
+            font: inherit;
+            outline: none;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: rgba(15, 159, 143, 0.58);
+            box-shadow: 0 0 0 3px rgba(15, 159, 143, 0.12);
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            min-height: 42px;
+            border: 0;
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        .primary {
+            width: 100%;
+            color: #fff;
+            background: var(--accent);
+        }
+
+        .primary:hover {
+            background: #08796f;
+        }
+
+        .list-panel {
+            overflow: hidden;
+        }
+
+        .list-head {
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 132px;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .segments {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .segment,
+        .secondary {
+            padding: 0 12px;
+            color: var(--muted);
+            background: #f0f3f8;
+        }
+
+        .segment.active {
+            color: #fff;
+            background: var(--ink);
+        }
+
+        .secondary:hover {
+            color: var(--ink);
+            background: #e5eaf2;
+        }
+
+        .task-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .task {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr) auto;
+            gap: 12px;
+            align-items: center;
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--line);
+            animation: enter 260ms ease both;
+        }
+
+        .task:last-child {
+            border-bottom: 0;
+        }
+
+        .task.done .title {
+            color: var(--muted);
+            text-decoration: line-through;
+        }
+
+        .task input[type="checkbox"] {
+            width: 20px;
+            min-height: 20px;
+            accent-color: var(--accent);
+        }
+
+        .title {
+            display: block;
+            overflow-wrap: anywhere;
+            font-weight: 800;
+        }
+
+        .meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 7px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            min-height: 24px;
+            padding: 0 9px;
+            border-radius: 999px;
+            background: #eef2f6;
+            font-weight: 700;
+        }
+
+        .tag.high {
+            color: #fff;
+            background: var(--danger);
+        }
+
+        .tag.medium {
+            color: #fff;
+            background: var(--warn);
+        }
+
+        .tag.low {
+            color: #fff;
+            background: var(--low);
+        }
+
+        .tag.overdue {
+            color: #fff;
+            background: #7d3447;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            color: var(--muted);
+            background: #f3f5f9;
+        }
+
+        .icon-btn:hover {
+            color: var(--ink);
+            background: #e6ebf2;
+        }
+
+        .empty {
+            padding: 38px 22px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @keyframes enter {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .hero,
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .form-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .stats,
+            .field-grid,
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .task {
+                grid-template-columns: 28px minmax(0, 1fr);
+            }
+
+            .task-actions {
+                grid-column: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <a class="back" href="index.html">返回作业合集</a>
+        <section class="hero">
+            <div>
+                <h1>增强版 Todo List</h1>
+                <p>在基础添加、删除、完成状态之外，加入优先级、截止日期、搜索筛选、统计和清除已完成任务。</p>
+            </div>
+            <div class="stats" aria-label="任务统计">
+                <div class="stat">
+                    <strong id="totalCount">0</strong>
+                    <span>全部任务</span>
+                </div>
+                <div class="stat">
+                    <strong id="activeCount">0</strong>
+                    <span>未完成</span>
+                </div>
+                <div class="stat">
+                    <strong id="doneCount">0</strong>
+                    <span>已完成</span>
+                </div>
+                <div class="stat">
+                    <strong id="overdueCount">0</strong>
+                    <span>已逾期</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="workspace">
+            <form class="panel form-panel" id="todoForm">
+                <h2>添加任务</h2>
+                <div class="field">
+                    <label for="todoTitle">任务内容</label>
+                    <input id="todoTitle" type="text" placeholder="例如：完成 Vue Todo 页面" required>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="todoPriority">优先级</label>
+                        <select id="todoPriority">
+                            <option value="high">高</option>
+                            <option value="medium" selected>中</option>
+                            <option value="low">低</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="todoDue">截止日期</label>
+                        <input id="todoDue" type="date">
+                    </div>
+                </div>
+                <button class="primary" type="submit">添加任务</button>
+            </form>
+
+            <section class="panel list-panel">
+                <div class="list-head">
+                    <h2>任务列表</h2>
+                    <div class="filters">
+                        <input id="searchInput" type="search" placeholder="搜索任务关键词">
+                        <select id="sortSelect" aria-label="排序方式">
+                            <option value="created">最新添加</option>
+                            <option value="priority">优先级</option>
+                            <option value="due">截止日期</option>
+                        </select>
+                    </div>
+                    <div class="segments" aria-label="状态筛选">
+                        <button class="segment active" type="button" data-filter="all">全部</button>
+                        <button class="segment" type="button" data-filter="active">未完成</button>
+                        <button class="segment" type="button" data-filter="done">已完成</button>
+                        <button class="secondary" type="button" id="clearDone">清除已完成</button>
+                    </div>
+                </div>
+                <ul class="task-list" id="taskList"></ul>
+                <div class="empty" id="emptyState">暂无匹配任务</div>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        const STORAGE_KEY = "todo_plus_tasks";
+        const priorityMap = { high: 3, medium: 2, low: 1 };
+        const priorityLabel = { high: "高优先级", medium: "中优先级", low: "低优先级" };
+
+        function createId() {
+            if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                return window.crypto.randomUUID();
+            }
+            return `todo-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        }
+
+        const state = {
+            filter: "all",
+            search: "",
+            sort: "created",
+            tasks: JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+                { id: createId(), title: "给 Todo 增加优先级", priority: "high", due: "", done: true, createdAt: Date.now() - 300000 },
+                { id: createId(), title: "演示搜索和筛选功能", priority: "medium", due: "", done: false, createdAt: Date.now() - 180000 }
+            ]
+        };
+
+        const form = document.getElementById("todoForm");
+        const titleInput = document.getElementById("todoTitle");
+        const priorityInput = document.getElementById("todoPriority");
+        const dueInput = document.getElementById("todoDue");
+        const searchInput = document.getElementById("searchInput");
+        const sortSelect = document.getElementById("sortSelect");
+        const taskList = document.getElementById("taskList");
+        const emptyState = document.getElementById("emptyState");
+
+        function saveTasks() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+        }
+
+        function isOverdue(task) {
+            if (!task.due || task.done) return false;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            return new Date(task.due) < today;
+        }
+
+        function getVisibleTasks() {
+            return state.tasks
+                .filter(task => {
+                    const matchStatus =
+                        state.filter === "all" ||
+                        (state.filter === "active" && !task.done) ||
+                        (state.filter === "done" && task.done);
+                    const matchSearch = task.title.toLowerCase().includes(state.search.toLowerCase());
+                    return matchStatus && matchSearch;
+                })
+                .sort((a, b) => {
+                    if (state.sort === "priority") return priorityMap[b.priority] - priorityMap[a.priority];
+                    if (state.sort === "due") return (a.due || "9999-12-31").localeCompare(b.due || "9999-12-31");
+                    return b.createdAt - a.createdAt;
+                });
+        }
+
+        function renderStats() {
+            document.getElementById("totalCount").textContent = state.tasks.length;
+            document.getElementById("activeCount").textContent = state.tasks.filter(task => !task.done).length;
+            document.getElementById("doneCount").textContent = state.tasks.filter(task => task.done).length;
+            document.getElementById("overdueCount").textContent = state.tasks.filter(isOverdue).length;
+        }
+
+        function renderTasks() {
+            const visibleTasks = getVisibleTasks();
+            taskList.innerHTML = "";
+            emptyState.style.display = visibleTasks.length ? "none" : "block";
+
+            visibleTasks.forEach(task => {
+                const li = document.createElement("li");
+                li.className = `task ${task.done ? "done" : ""}`;
+                const overdue = isOverdue(task);
+
+                li.innerHTML = `
+                    <input type="checkbox" ${task.done ? "checked" : ""} aria-label="切换完成状态">
+                    <div>
+                        <span class="title"></span>
+                        <div class="meta">
+                            <span class="tag ${task.priority}">${priorityLabel[task.priority]}</span>
+                            ${task.due ? `<span class="tag ${overdue ? "overdue" : ""}">${overdue ? "已逾期" : "截止"} ${task.due}</span>` : `<span class="tag">无截止日期</span>`}
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <button class="icon-btn edit" type="button" title="编辑任务">改</button>
+                        <button class="icon-btn delete" type="button" title="删除任务">删</button>
+                    </div>
+                `;
+
+                li.querySelector(".title").textContent = task.title;
+                li.querySelector("input").addEventListener("change", event => {
+                    task.done = event.target.checked;
+                    saveTasks();
+                    render();
+                });
+                li.querySelector(".delete").addEventListener("click", () => {
+                    state.tasks = state.tasks.filter(item => item.id !== task.id);
+                    saveTasks();
+                    render();
+                });
+                li.querySelector(".edit").addEventListener("click", () => {
+                    const nextTitle = prompt("修改任务内容", task.title);
+                    if (nextTitle && nextTitle.trim()) {
+                        task.title = nextTitle.trim();
+                        saveTasks();
+                        render();
+                    }
+                });
+
+                taskList.appendChild(li);
+            });
+        }
+
+        function render() {
+            renderStats();
+            renderTasks();
+        }
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            const title = titleInput.value.trim();
+            if (!title) return;
+
+            state.tasks.unshift({
+                id: createId(),
+                title,
+                priority: priorityInput.value,
+                due: dueInput.value,
+                done: false,
+                createdAt: Date.now()
+            });
+
+            form.reset();
+            priorityInput.value = "medium";
+            saveTasks();
+            render();
+        });
+
+        searchInput.addEventListener("input", event => {
+            state.search = event.target.value.trim();
+            renderTasks();
+        });
+
+        sortSelect.addEventListener("change", event => {
+            state.sort = event.target.value;
+            renderTasks();
+        });
+
+        document.querySelectorAll(".segment").forEach(button => {
+            button.addEventListener("click", () => {
+                state.filter = button.dataset.filter;
+                document.querySelectorAll(".segment").forEach(item => item.classList.remove("active"));
+                button.classList.add("active");
+                renderTasks();
+            });
+        });
+
+        document.getElementById("clearDone").addEventListener("click", () => {
+            state.tasks = state.tasks.filter(task => !task.done);
+            saveTasks();
+            render();
+        });
+
+        render();
+    </script>
+</body>
+</html>

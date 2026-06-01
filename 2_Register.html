@@ -111,13 +111,23 @@
             color: #11998e;
             text-decoration: underline;
         }
+        .message {
+            min-height: 22px;
+            margin-top: 14px;
+            color: #11998e;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .message.error {
+            color: #dc2626;
+        }
     </style>
 </head>
 <body>
     <div class="overlay"></div>
     <div class="auth-container">
         <h2>创建新账号</h2>
-        <form onsubmit="event.preventDefault(); alert('注册功能开发中！');">
+        <form id="registerForm">
             <div class="input-group">
                 <span class="icon">👤</span>
                 <input type="text" id="reg-username" placeholder="设置用户名" required minlength="3">
@@ -132,7 +142,40 @@
             </div>
             <button type="submit" class="btn">立即注册</button>
         </form>
+        <div class="message" id="registerMessage" aria-live="polite"></div>
         <a href="2_Login.html" class="link">&larr; 已有账号？返回登录</a>
     </div>
+    <script>
+        const registerForm = document.getElementById('registerForm');
+        const registerMessage = document.getElementById('registerMessage');
+
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('demo_users')) || [];
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem('demo_users', JSON.stringify(users));
+        }
+
+        registerForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const username = document.getElementById('reg-username').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const password = document.getElementById('reg-password').value;
+            const users = getUsers();
+            const exists = users.some(user => user.username === username || user.email === email);
+
+            registerMessage.classList.toggle('error', exists);
+            if (exists) {
+                registerMessage.textContent = '用户名或邮箱已存在，请换一个。';
+                return;
+            }
+
+            users.push({ username, email, password });
+            saveUsers(users);
+            registerMessage.textContent = '注册成功，可以返回登录页登录。';
+            registerForm.reset();
+        });
+    </script>
 </body>
 </html>

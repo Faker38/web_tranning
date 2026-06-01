@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生就业信息管理系统</title>
+    <style>
+        :root {
+            --ink: #17212f;
+            --muted: #687386;
+            --line: #e3e8ef;
+            --surface: #ffffff;
+            --soft: #f5f7fb;
+            --accent: #0f9f8f;
+            --accent-dark: #08796f;
+            --blue: #2f6fe4;
+            --orange: #d9902e;
+            --red: #c94c4c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100svh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            color: var(--ink);
+            background: var(--soft);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            padding: 18px clamp(18px, 4vw, 48px);
+            color: #fff;
+            background:
+                linear-gradient(90deg, rgba(18, 29, 44, 0.94), rgba(15, 159, 143, 0.86)),
+                url("https://images.unsplash.com/photo-1552664730-d307ca884978?q=80&w=2000&auto=format&fit=crop") center/cover;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 900;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-actions a,
+        .header-actions button {
+            min-height: 38px;
+            padding: 0 13px;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 8px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.10);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .shell {
+            width: min(1280px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 28px 0 48px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 28px;
+            align-items: end;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(36px, 5vw, 64px);
+            line-height: 1.05;
+            letter-spacing: 0;
+        }
+
+        .hero p {
+            max-width: 680px;
+            margin: 14px 0 0;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .summary-card {
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .summary-card strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        .summary-card span {
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .metric {
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .metric strong {
+            display: block;
+            margin-top: 8px;
+            font-size: 30px;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 360px minmax(0, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .form-panel {
+            position: sticky;
+            top: 16px;
+            padding: 20px;
+        }
+
+        .panel-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        input,
+        select {
+            width: 100%;
+            min-height: 41px;
+            padding: 9px 11px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--ink);
+            background: #fff;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: rgba(15, 159, 143, 0.58);
+            box-shadow: 0 0 0 3px rgba(15, 159, 143, 0.12);
+        }
+
+        .field {
+            margin-bottom: 13px;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            min-height: 40px;
+            border: 0;
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+        }
+
+        .primary {
+            width: 100%;
+            color: #fff;
+            background: var(--accent);
+        }
+
+        .primary:hover {
+            background: var(--accent-dark);
+        }
+
+        .muted-btn {
+            padding: 0 12px;
+            color: var(--muted);
+            background: #eef2f6;
+        }
+
+        .muted-btn:hover {
+            color: var(--ink);
+            background: #e5eaf2;
+        }
+
+        .table-panel {
+            overflow: hidden;
+        }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 150px 150px;
+            gap: 10px;
+            padding: 18px;
+            border-bottom: 1px solid var(--line);
+            background: #fff;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 860px;
+        }
+
+        th,
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--muted);
+            background: #f8fafc;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        tbody tr:hover {
+            background: #fbfcfe;
+        }
+
+        .student-name {
+            display: block;
+            color: var(--ink);
+            font-weight: 900;
+        }
+
+        .sub {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            min-height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .status.employed {
+            background: var(--accent);
+        }
+
+        .status.interview {
+            background: var(--blue);
+        }
+
+        .status.waiting {
+            background: var(--orange);
+        }
+
+        .status.study {
+            background: #7a5bd6;
+        }
+
+        .row-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .row-actions button {
+            min-height: 34px;
+            padding: 0 10px;
+            color: var(--muted);
+            background: #f0f3f8;
+        }
+
+        .row-actions .delete {
+            color: var(--red);
+            background: #fff0f0;
+        }
+
+        .empty {
+            padding: 42px 18px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 1050px) {
+            .hero,
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .form-panel {
+                position: static;
+            }
+
+            .metrics {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 680px) {
+            .app-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .metrics,
+            .field-grid,
+            .toolbar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <a class="brand" href="index.html">
+            <span class="brand-mark">就</span>
+            <span>学生就业信息管理系统</span>
+        </a>
+        <div class="header-actions">
+            <a href="index.html">作业合集</a>
+            <button id="seedBtn" type="button">恢复示例数据</button>
+            <button id="exportBtn" type="button">导出 CSV</button>
+        </div>
+    </header>
+
+    <main class="shell">
+        <section class="hero">
+            <div>
+                <h1>就业数据录入、跟踪和统计</h1>
+                <p>管理学生就业状态、公司岗位、城市薪资和联系方式，支持本地保存、筛选查询、编辑删除和 CSV 导出。</p>
+            </div>
+            <aside class="summary-card">
+                <strong id="summaryText">0%</strong>
+                <span>当前就业率根据“已就业”人数自动计算。</span>
+            </aside>
+        </section>
+
+        <section class="metrics" aria-label="就业统计">
+            <div class="metric">
+                <span>学生总数</span>
+                <strong id="metricTotal">0</strong>
+            </div>
+            <div class="metric">
+                <span>已就业</span>
+                <strong id="metricEmployed">0</strong>
+            </div>
+            <div class="metric">
+                <span>面试中</span>
+                <strong id="metricInterview">0</strong>
+            </div>
+            <div class="metric">
+                <span>平均薪资</span>
+                <strong id="metricSalary">0</strong>
+            </div>
+        </section>
+
+        <section class="workspace">
+            <form class="panel form-panel" id="studentForm">
+                <div class="panel-title">
+                    <h2 id="formTitle">新增学生</h2>
+                    <button class="muted-btn" id="cancelEditBtn" type="button" hidden>取消编辑</button>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="nameInput">姓名</label>
+                        <input id="nameInput" type="text" required placeholder="王同学">
+                    </div>
+                    <div class="field">
+                        <label for="majorInput">专业</label>
+                        <input id="majorInput" type="text" required placeholder="前端开发">
+                    </div>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="companyInput">公司</label>
+                        <input id="companyInput" type="text" placeholder="某科技公司">
+                    </div>
+                    <div class="field">
+                        <label for="positionInput">岗位</label>
+                        <input id="positionInput" type="text" placeholder="前端工程师">
+                    </div>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="cityInput">城市</label>
+                        <input id="cityInput" type="text" placeholder="上海">
+                    </div>
+                    <div class="field">
+                        <label for="salaryInput">月薪</label>
+                        <input id="salaryInput" type="number" min="0" step="500" placeholder="12000">
+                    </div>
+                </div>
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="statusInput">就业状态</label>
+                        <select id="statusInput">
+                            <option value="employed">已就业</option>
+                            <option value="interview">面试中</option>
+                            <option value="waiting">待就业</option>
+                            <option value="study">升学</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="contactInput">联系方式</label>
+                        <input id="contactInput" type="text" placeholder="13800000000">
+                    </div>
+                </div>
+                <button class="primary" type="submit" id="submitBtn">保存学生</button>
+            </form>
+
+            <section class="panel table-panel">
+                <div class="toolbar">
+                    <input id="searchInput" type="search" placeholder="搜索姓名、专业、公司、岗位">
+                    <select id="statusFilter">
+                        <option value="all">全部状态</option>
+                        <option value="employed">已就业</option>
+                        <option value="interview">面试中</option>
+                        <option value="waiting">待就业</option>
+                        <option value="study">升学</option>
+                    </select>
+                    <select id="cityFilter">
+                        <option value="all">全部城市</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>学生</th>
+                                <th>就业状态</th>
+                                <th>公司与岗位</th>
+                                <th>城市</th>
+                                <th>月薪</th>
+                                <th>联系方式</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTbody"></tbody>
+                    </table>
+                    <div class="empty" id="emptyState">没有符合条件的学生记录</div>
+                </div>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        const STORAGE_KEY = "student_employment_records";
+        const statusMap = {
+            employed: { label: "已就业", className: "employed" },
+            interview: { label: "面试中", className: "interview" },
+            waiting: { label: "待就业", className: "waiting" },
+            study: { label: "升学", className: "study" }
+        };
+
+        function createId() {
+            if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                return window.crypto.randomUUID();
+            }
+            return `student-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        }
+
+        const seedRecords = [
+            { id: createId(), name: "林一", major: "软件技术", company: "星河科技", position: "前端工程师", city: "上海", salary: 13000, status: "employed", contact: "13800000001" },
+            { id: createId(), name: "陈晨", major: "计算机应用", company: "云舟数据", position: "测试工程师", city: "杭州", salary: 9500, status: "employed", contact: "13800000002" },
+            { id: createId(), name: "周宁", major: "数字媒体", company: "面试中", position: "UI 前端实习", city: "深圳", salary: 0, status: "interview", contact: "13800000003" },
+            { id: createId(), name: "王佳", major: "网络工程", company: "", position: "", city: "南京", salary: 0, status: "waiting", contact: "13800000004" },
+            { id: createId(), name: "赵越", major: "软件技术", company: "研究生录取", position: "继续深造", city: "北京", salary: 0, status: "study", contact: "13800000005" }
+        ];
+
+        const state = {
+            editingId: null,
+            search: "",
+            status: "all",
+            city: "all",
+            records: JSON.parse(localStorage.getItem(STORAGE_KEY)) || seedRecords
+        };
+
+        const form = document.getElementById("studentForm");
+        const fields = {
+            name: document.getElementById("nameInput"),
+            major: document.getElementById("majorInput"),
+            company: document.getElementById("companyInput"),
+            position: document.getElementById("positionInput"),
+            city: document.getElementById("cityInput"),
+            salary: document.getElementById("salaryInput"),
+            status: document.getElementById("statusInput"),
+            contact: document.getElementById("contactInput")
+        };
+        const tbody = document.getElementById("studentTbody");
+        const emptyState = document.getElementById("emptyState");
+        const cityFilter = document.getElementById("cityFilter");
+
+        function saveRecords() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+        }
+
+        function formatSalary(value) {
+            const salary = Number(value) || 0;
+            return salary ? `¥${salary.toLocaleString("zh-CN")}` : "未填写";
+        }
+
+        function getVisibleRecords() {
+            const keyword = state.search.toLowerCase();
+            return state.records.filter(record => {
+                const matchSearch = [record.name, record.major, record.company, record.position]
+                    .join(" ")
+                    .toLowerCase()
+                    .includes(keyword);
+                const matchStatus = state.status === "all" || record.status === state.status;
+                const matchCity = state.city === "all" || record.city === state.city;
+                return matchSearch && matchStatus && matchCity;
+            });
+        }
+
+        function renderMetrics() {
+            const total = state.records.length;
+            const employed = state.records.filter(record => record.status === "employed").length;
+            const interview = state.records.filter(record => record.status === "interview").length;
+            const salaries = state.records
+                .filter(record => record.status === "employed" && Number(record.salary) > 0)
+                .map(record => Number(record.salary));
+            const avgSalary = salaries.length
+                ? Math.round(salaries.reduce((sum, item) => sum + item, 0) / salaries.length)
+                : 0;
+            const rate = total ? Math.round((employed / total) * 100) : 0;
+
+            document.getElementById("metricTotal").textContent = total;
+            document.getElementById("metricEmployed").textContent = employed;
+            document.getElementById("metricInterview").textContent = interview;
+            document.getElementById("metricSalary").textContent = avgSalary ? `¥${avgSalary.toLocaleString("zh-CN")}` : "0";
+            document.getElementById("summaryText").textContent = `${rate}%`;
+        }
+
+        function renderCityFilter() {
+            const cities = [...new Set(state.records.map(record => record.city).filter(Boolean))].sort();
+            const current = state.city;
+            cityFilter.innerHTML = `<option value="all">全部城市</option>` + cities
+                .map(city => `<option value="${city}">${city}</option>`)
+                .join("");
+            cityFilter.value = cities.includes(current) ? current : "all";
+            state.city = cityFilter.value;
+        }
+
+        function renderTable() {
+            const records = getVisibleRecords();
+            tbody.innerHTML = "";
+            emptyState.style.display = records.length ? "none" : "block";
+
+            records.forEach(record => {
+                const tr = document.createElement("tr");
+                const status = statusMap[record.status];
+                tr.innerHTML = `
+                    <td>
+                        <span class="student-name"></span>
+                        <span class="sub"></span>
+                    </td>
+                    <td><span class="status ${status.className}">${status.label}</span></td>
+                    <td>
+                        <span class="student-name company"></span>
+                        <span class="sub position"></span>
+                    </td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                    <td>
+                        <div class="row-actions">
+                            <button type="button" class="edit">编辑</button>
+                            <button type="button" class="delete">删除</button>
+                        </div>
+                    </td>
+                `;
+
+                tr.children[0].querySelector(".student-name").textContent = record.name;
+                tr.children[0].querySelector(".sub").textContent = record.major || "未填写专业";
+                tr.querySelector(".company").textContent = record.company || "未填写公司";
+                tr.querySelector(".position").textContent = record.position || "未填写岗位";
+                tr.children[3].textContent = record.city || "未填写";
+                tr.children[4].textContent = formatSalary(record.salary);
+                tr.children[5].textContent = record.contact || "未填写";
+                tr.querySelector(".edit").addEventListener("click", () => startEdit(record.id));
+                tr.querySelector(".delete").addEventListener("click", () => deleteRecord(record.id));
+                tbody.appendChild(tr);
+            });
+        }
+
+        function render() {
+            renderMetrics();
+            renderCityFilter();
+            renderTable();
+        }
+
+        function resetForm() {
+            state.editingId = null;
+            form.reset();
+            document.getElementById("formTitle").textContent = "新增学生";
+            document.getElementById("submitBtn").textContent = "保存学生";
+            document.getElementById("cancelEditBtn").hidden = true;
+        }
+
+        function getFormRecord() {
+            return {
+                name: fields.name.value.trim(),
+                major: fields.major.value.trim(),
+                company: fields.company.value.trim(),
+                position: fields.position.value.trim(),
+                city: fields.city.value.trim(),
+                salary: Number(fields.salary.value) || 0,
+                status: fields.status.value,
+                contact: fields.contact.value.trim()
+            };
+        }
+
+        function startEdit(id) {
+            const record = state.records.find(item => item.id === id);
+            if (!record) return;
+            state.editingId = id;
+            Object.entries(fields).forEach(([key, field]) => {
+                field.value = record[key] ?? "";
+            });
+            document.getElementById("formTitle").textContent = "编辑学生";
+            document.getElementById("submitBtn").textContent = "更新学生";
+            document.getElementById("cancelEditBtn").hidden = false;
+            fields.name.focus();
+        }
+
+        function deleteRecord(id) {
+            if (!confirm("确认删除这条学生记录吗？")) return;
+            state.records = state.records.filter(record => record.id !== id);
+            if (state.editingId === id) resetForm();
+            saveRecords();
+            render();
+        }
+
+        function exportCsv() {
+            const header = ["姓名", "专业", "就业状态", "公司", "岗位", "城市", "月薪", "联系方式"];
+            const rows = getVisibleRecords().map(record => [
+                record.name,
+                record.major,
+                statusMap[record.status].label,
+                record.company,
+                record.position,
+                record.city,
+                record.salary,
+                record.contact
+            ]);
+            const csv = [header, ...rows]
+                .map(row => row.map(value => `"${String(value ?? "").replaceAll('"', '""')}"`).join(","))
+                .join("\n");
+            const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "student-employment.csv";
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            const record = getFormRecord();
+            if (!record.name || !record.major) return;
+
+            if (state.editingId) {
+                state.records = state.records.map(item =>
+                    item.id === state.editingId ? { ...item, ...record } : item
+                );
+            } else {
+                state.records.unshift({ id: createId(), ...record });
+            }
+
+            saveRecords();
+            resetForm();
+            render();
+        });
+
+        document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+        document.getElementById("searchInput").addEventListener("input", event => {
+            state.search = event.target.value.trim();
+            renderTable();
+        });
+        document.getElementById("statusFilter").addEventListener("change", event => {
+            state.status = event.target.value;
+            renderTable();
+        });
+        cityFilter.addEventListener("change", event => {
+            state.city = event.target.value;
+            renderTable();
+        });
+        document.getElementById("exportBtn").addEventListener("click", exportCsv);
+        document.getElementById("seedBtn").addEventListener("click", () => {
+            if (!confirm("恢复示例数据会覆盖当前本地数据，是否继续？")) return;
+            state.records = seedRecords.map(record => ({ ...record, id: createId() }));
+            state.status = "all";
+            state.city = "all";
+            document.getElementById("statusFilter").value = "all";
+            document.getElementById("searchInput").value = "";
+            state.search = "";
+            saveRecords();
+            resetForm();
+            render();
+        });
+
+        render();
+    </script>
+</body>
+</html>

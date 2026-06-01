@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公开 API 查询工具</title>
+    <style>
+        :root {
+            --ink: #17212f;
+            --muted: #687386;
+            --line: #e3e8ef;
+            --surface: #ffffff;
+            --soft: #f5f7fb;
+            --accent: #1677ff;
+            --accent-dark: #0b5ed7;
+            --green: #0f9f8f;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100svh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            color: var(--ink);
+            background:
+                linear-gradient(180deg, rgba(22, 119, 255, 0.10), rgba(15, 159, 143, 0.07)),
+                var(--soft);
+        }
+
+        .shell {
+            width: min(1120px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 30px 0 48px;
+        }
+
+        .back {
+            display: inline-flex;
+            margin-bottom: 22px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 28px;
+            align-items: end;
+            padding: 26px 0 34px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(38px, 6vw, 74px);
+            line-height: 1;
+            letter-spacing: 0;
+        }
+
+        .hero p {
+            max-width: 650px;
+            margin: 18px 0 0;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .api-note {
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--muted);
+            background: #fff;
+            line-height: 1.7;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 28px;
+        }
+
+        .tool {
+            display: flex;
+            min-height: 420px;
+            flex-direction: column;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--surface);
+            overflow: hidden;
+        }
+
+        .tool-head {
+            padding: 20px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .tool-head h2 {
+            margin: 0 0 8px;
+            font-size: 22px;
+        }
+
+        .tool-head span {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .tool-body {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 14px;
+            padding: 20px;
+        }
+
+        input {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font: inherit;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: rgba(22, 119, 255, 0.58);
+            box-shadow: 0 0 0 3px rgba(22, 119, 255, 0.12);
+        }
+
+        button {
+            min-height: 44px;
+            border: 0;
+            border-radius: 8px;
+            color: #fff;
+            background: var(--accent);
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 160ms ease, background 160ms ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            background: var(--accent-dark);
+        }
+
+        .result {
+            flex: 1;
+            min-height: 160px;
+            padding: 16px;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: var(--muted);
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+        }
+
+        .result strong {
+            display: block;
+            color: var(--ink);
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .weather-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .mini {
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: #fff;
+        }
+
+        .mini span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .mini b {
+            display: block;
+            margin-top: 4px;
+            color: var(--ink);
+        }
+
+        .search-list {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .search-list li {
+            margin-bottom: 10px;
+        }
+
+        .search-list a {
+            color: var(--accent-dark);
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .status {
+            color: var(--green);
+            font-weight: 800;
+        }
+
+        @media (max-width: 1000px) {
+            .hero,
+            .tool-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tool {
+                min-height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <a class="back" href="index.html">返回作业合集</a>
+        <section class="hero">
+            <div>
+                <h1>公开 API 查询工具</h1>
+                <p>使用 fetch 调用公开接口，演示 Promise 异步流程、加载状态、错误提示和结果渲染。</p>
+            </div>
+            <aside class="api-note">
+                天气来自 Open-Meteo，随机笑话来自 Official Joke API，百科搜索来自维基百科公开接口。
+            </aside>
+        </section>
+
+        <section class="tool-grid">
+            <article class="tool">
+                <div class="tool-head">
+                    <h2>天气查询</h2>
+                    <span>输入城市名，查询当前温度、湿度和风速。</span>
+                </div>
+                <div class="tool-body">
+                    <input id="cityInput" type="text" value="Shanghai" placeholder="例如：Shanghai、Beijing、Hangzhou">
+                    <button id="weatherBtn" type="button">查询天气</button>
+                    <div class="result" id="weatherResult">等待查询</div>
+                </div>
+            </article>
+
+            <article class="tool">
+                <div class="tool-head">
+                    <h2>随机笑话</h2>
+                    <span>点击按钮获取一条英文短笑话。</span>
+                </div>
+                <div class="tool-body">
+                    <button id="jokeBtn" type="button">换一个笑话</button>
+                    <div class="result" id="jokeResult">点击按钮开始</div>
+                </div>
+            </article>
+
+            <article class="tool">
+                <div class="tool-head">
+                    <h2>百科搜索</h2>
+                    <span>输入关键词，返回中文维基百科搜索结果。</span>
+                </div>
+                <div class="tool-body">
+                    <input id="wikiInput" type="text" value="前端开发" placeholder="输入搜索关键词">
+                    <button id="wikiBtn" type="button">搜索</button>
+                    <div class="result" id="wikiResult">等待搜索</div>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        const weatherCodeMap = {
+            0: "晴朗", 1: "大部晴朗", 2: "局部多云", 3: "阴天",
+            45: "雾", 48: "雾凇", 51: "小毛毛雨", 53: "毛毛雨",
+            55: "强毛毛雨", 61: "小雨", 63: "中雨", 65: "大雨",
+            71: "小雪", 73: "中雪", 75: "大雪", 80: "阵雨",
+            95: "雷雨"
+        };
+
+        function setLoading(target, text) {
+            target.innerHTML = `<span class="status">${text}</span>`;
+        }
+
+        async function fetchWeather() {
+            const city = document.getElementById("cityInput").value.trim();
+            const result = document.getElementById("weatherResult");
+            if (!city) {
+                result.textContent = "请输入城市名";
+                return;
+            }
+
+            setLoading(result, "正在查询天气...");
+            try {
+                const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=zh&format=json`;
+                const geoRes = await fetch(geoUrl);
+                const geoData = await geoRes.json();
+                if (!geoData.results || !geoData.results.length) throw new Error("没有找到这个城市");
+
+                const place = geoData.results[0];
+                const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`;
+                const weatherRes = await fetch(weatherUrl);
+                const weather = await weatherRes.json();
+                const current = weather.current;
+
+                result.innerHTML = `
+                    <strong>${place.name}${place.admin1 ? ` · ${place.admin1}` : ""}</strong>
+                    <span>${weatherCodeMap[current.weather_code] || "天气数据"}</span>
+                    <div class="weather-main">
+                        <div class="mini"><span>当前温度</span><b>${current.temperature_2m} °C</b></div>
+                        <div class="mini"><span>相对湿度</span><b>${current.relative_humidity_2m}%</b></div>
+                        <div class="mini"><span>风速</span><b>${current.wind_speed_10m} km/h</b></div>
+                        <div class="mini"><span>今日范围</span><b>${weather.daily.temperature_2m_min[0]} - ${weather.daily.temperature_2m_max[0]} °C</b></div>
+                    </div>
+                `;
+            } catch (error) {
+                result.textContent = `查询失败：${error.message}`;
+            }
+        }
+
+        async function fetchJoke() {
+            const result = document.getElementById("jokeResult");
+            setLoading(result, "正在获取笑话...");
+            try {
+                const res = await fetch("https://official-joke-api.appspot.com/random_joke");
+                const joke = await res.json();
+                result.innerHTML = `<strong>${joke.setup}</strong><span>${joke.punchline}</span>`;
+            } catch (error) {
+                result.textContent = `获取失败：${error.message}`;
+            }
+        }
+
+        async function searchWiki() {
+            const keyword = document.getElementById("wikiInput").value.trim();
+            const result = document.getElementById("wikiResult");
+            if (!keyword) {
+                result.textContent = "请输入搜索关键词";
+                return;
+            }
+
+            setLoading(result, "正在搜索百科...");
+            try {
+                const url = `https://zh.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(keyword)}&format=json&origin=*`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const items = data.query.search.slice(0, 5);
+                if (!items.length) throw new Error("没有找到结果");
+
+                result.innerHTML = `
+                    <strong>搜索结果</strong>
+                    <ol class="search-list">
+                        ${items.map(item => `
+                            <li>
+                                <a href="https://zh.wikipedia.org/wiki/${encodeURIComponent(item.title)}" target="_blank" rel="noreferrer">${item.title}</a>
+                                <div>${item.snippet}</div>
+                            </li>
+                        `).join("")}
+                    </ol>
+                `;
+            } catch (error) {
+                result.textContent = `搜索失败：${error.message}`;
+            }
+        }
+
+        document.getElementById("weatherBtn").addEventListener("click", fetchWeather);
+        document.getElementById("jokeBtn").addEventListener("click", fetchJoke);
+        document.getElementById("wikiBtn").addEventListener("click", searchWiki);
+        document.getElementById("cityInput").addEventListener("keydown", event => {
+            if (event.key === "Enter") fetchWeather();
+        });
+        document.getElementById("wikiInput").addEventListener("keydown", event => {
+            if (event.key === "Enter") searchWiki();
+        });
+    </script>
+</body>
+</html>
