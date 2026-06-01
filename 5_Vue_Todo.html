@@ -250,12 +250,12 @@
 </head>
 <body>
     <main class="shell">
-        <a class="back" href="index.html">返回作业合集</a>
+        <a class="back" href="index.html">返回首页</a>
         <div class="layout" id="app" v-cloak>
             <section class="intro">
-                <strong>Vue 3 组件化练习</strong>
+                <strong>Vue 3 练习</strong>
                 <h1>Vue Todo List</h1>
-                <p>用 Vue 的数据绑定、计算属性和事件方法实现 Todo，并增加全部、未完成、已完成三种过滤视图。</p>
+                <p>用 Vue 写一个 Todo，重点练 v-model、计算属性和按完成状态过滤。</p>
             </section>
 
             <section class="app-panel">
@@ -312,9 +312,9 @@
             appRoot.removeAttribute("v-cloak");
             appRoot.innerHTML = `
                 <section class="intro">
-                    <strong>Vue 3 组件化练习</strong>
+                    <strong>Vue 3 练习</strong>
                     <h1>Vue Todo List</h1>
-                    <p>Vue CDN 没有加载成功，请联网后刷新页面查看完整交互。</p>
+                    <p>Vue CDN 没有加载成功，联网后刷新就能看到 Todo。</p>
                 </section>
                 <section class="app-panel">
                     <div class="empty">当前网络环境无法加载 Vue 3 CDN。</div>

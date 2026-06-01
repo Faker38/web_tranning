@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>公开 API 查询工具</title>
+    <title>接口查询练习</title>
     <style>
         :root {
             --ink: #17212f;
@@ -227,14 +227,14 @@
 </head>
 <body>
     <main class="shell">
-        <a class="back" href="index.html">返回作业合集</a>
+        <a class="back" href="index.html">返回首页</a>
         <section class="hero">
             <div>
-                <h1>公开 API 查询工具</h1>
-                <p>使用 fetch 调用公开接口，演示 Promise 异步流程、加载状态、错误提示和结果渲染。</p>
+                <h1>接口查询练习</h1>
+                <p>这里主要练 fetch：输入内容、发请求、等结果，再把返回的数据放到页面上。</p>
             </div>
             <aside class="api-note">
-                天气来自 Open-Meteo，随机笑话来自 Official Joke API，百科搜索来自维基百科公开接口。
+                用到三个公开接口：Open-Meteo、Official Joke API 和维基百科搜索。
             </aside>
         </section>
 
@@ -242,19 +242,19 @@
             <article class="tool">
                 <div class="tool-head">
                     <h2>天气查询</h2>
-                    <span>输入城市名，查询当前温度、湿度和风速。</span>
+                    <span>输入城市名，看当前温度、湿度和风速。</span>
                 </div>
                 <div class="tool-body">
                     <input id="cityInput" type="text" value="Shanghai" placeholder="例如：Shanghai、Beijing、Hangzhou">
                     <button id="weatherBtn" type="button">查询天气</button>
-                    <div class="result" id="weatherResult">等待查询</div>
+                    <div class="result" id="weatherResult">先输入城市，再点查询</div>
                 </div>
             </article>
 
             <article class="tool">
                 <div class="tool-head">
                     <h2>随机笑话</h2>
-                    <span>点击按钮获取一条英文短笑话。</span>
+                    <span>接口返回的是英文笑话，适合练习异步请求。</span>
                 </div>
                 <div class="tool-body">
                     <button id="jokeBtn" type="button">换一个笑话</button>
@@ -265,12 +265,12 @@
             <article class="tool">
                 <div class="tool-head">
                     <h2>百科搜索</h2>
-                    <span>输入关键词，返回中文维基百科搜索结果。</span>
+                    <span>输入关键词，查几条中文维基百科结果。</span>
                 </div>
                 <div class="tool-body">
                     <input id="wikiInput" type="text" value="前端开发" placeholder="输入搜索关键词">
                     <button id="wikiBtn" type="button">搜索</button>
-                    <div class="result" id="wikiResult">等待搜索</div>
+                    <div class="result" id="wikiResult">先输入关键词，再点搜索</div>
                 </div>
             </article>
         </section>

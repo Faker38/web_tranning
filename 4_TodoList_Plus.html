@@ -358,11 +358,11 @@
 </head>
 <body>
     <main class="shell">
-        <a class="back" href="index.html">返回作业合集</a>
+        <a class="back" href="index.html">返回首页</a>
         <section class="hero">
             <div>
                 <h1>增强版 Todo List</h1>
-                <p>在基础添加、删除、完成状态之外，加入优先级、截止日期、搜索筛选、统计和清除已完成任务。</p>
+                <p>在原来的 Todo 基础上，加了优先级、截止日期、搜索、统计和清除已完成。</p>
             </div>
             <div class="stats" aria-label="任务统计">
                 <div class="stat">
@@ -450,7 +450,7 @@
             sort: "created",
             tasks: JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
                 { id: createId(), title: "给 Todo 增加优先级", priority: "high", due: "", done: true, createdAt: Date.now() - 300000 },
-                { id: createId(), title: "演示搜索和筛选功能", priority: "medium", due: "", done: false, createdAt: Date.now() - 180000 }
+                { id: createId(), title: "试一下搜索和筛选", priority: "medium", due: "", done: false, createdAt: Date.now() - 180000 }
             ]
         };
 
